@@ -1,6 +1,7 @@
 import "./search-box.js";
 
-const DEFAULT_DATA_URL = "https://donkie.github.io/SpoolmanDB/filaments.json";
+const DEFAULT_DATA_URL =
+  "https://meltingspool.github.io/SpoolmanDB/filaments.json";
 const dataCache = new Map();
 
 export const MANUFACTURER_SHORTNAMES = new Map([
@@ -50,7 +51,7 @@ class FilamentSearch extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <search-box>
         <span slot="help">Search results come from </span>
-        <a slot="help" href="https://donkie.github.io/SpoolmanDB/" target="_blank">SpoolmanDB</a>
+        <a slot="help" href="https://meltingspool.github.io/SpoolmanDB/" target="_blank" rel="noopener noreferrer">MeltingSpool's SpoolmanDB</a>
         <span slot="help">.</span>
       </search-box>
     `;
