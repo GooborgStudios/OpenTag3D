@@ -131,6 +131,17 @@ For more details on the filament brands, projects, and companies that support th
 
 <!-- prettier-ignore-end -->
 
+##### Supported Accessories
+
+<!-- prettier-ignore-start -->
+
+| Logo | Product | Supported |
+| ---- | ----- | --------- |
+| <img class="support-logo support-logo--wide" src="/assets/images/logos/biqu.png" alt="Polar Filament logo"> | [BIQU Vault](https://biqu.equipment/products/biqu-vault) | Yes (since product launch) |
+{: .support-table}
+
+<!-- prettier-ignore-end -->
+
 #### 2. Write your own tags
 
 Buy compatible NFC tags, enter the spool information in

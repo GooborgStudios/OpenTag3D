@@ -29,6 +29,12 @@ supporters:
     since: "2026-06-02"
     category: "hardware"
     implstage: "v1"
+  - name: "BIQU"
+    url: "hhttps://biqu3d.com/"
+    logo: "biqu.png"
+    since: "2026-11-17" # Tentative; first day of Formnext when the BIQU Vault was introduced
+    category: "hardware"
+    implstage: "active"
   - name: "Cosmyx"
     url: "https://www.cosmyx3d.com/"
     logo: "cosmyx.avif"
