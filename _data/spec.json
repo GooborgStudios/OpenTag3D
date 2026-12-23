@@ -491,7 +491,7 @@
         "length": 1,
         "usage": "operational",
         "examples": [42],
-        "description": "MFI test temperature, divided by 5. For example, `42` = `210ºC`."
+        "description": "MFI test temperature, divided by 5. For example, `42` = `210ºC`. This is the MFI as defined by ASTM D1238 (or the MFR as defined by ISO 1133)."
       },
       {
         "name": "MFI Load (Deprecated Reservation)",
@@ -505,7 +505,7 @@
         "length": 1,
         "usage": "operational",
         "examples": [216],
-        "description": "**This version of the field is deprecated; for new tags, please use the new field at 0xAB. If both fields are specified, prefer the new field.** MFI test load in tens of grams. For example, `216` = `2.16kg`."
+        "description": "**This version of the field is deprecated; for new tags, please use the new field at 0xAB. If both fields are specified, prefer the new field.** MFI test load in tens of grams. For example, `216` = `2.16kg`. This is the MFI as defined by ASTM D1238 (or the MFR as defined by ISO 1133)."
       },
       {
         "name": "MFI Value",
@@ -518,7 +518,7 @@
         "length": 1,
         "usage": "operational",
         "examples": [63],
-        "description": "MFI value."
+        "description": "MFI value. This is the MFI as defined by ASTM D1238 (or the MFR as defined by ISO 1133)."
       },
       {
         "name": "MFI Load",
@@ -532,7 +532,7 @@
         "length": 2,
         "usage": "operational",
         "examples": [2160],
-        "description": "MFI test load in grams. For example, `2160` = `2.16kg`, `10000` = `10kg`, `325` = `0.325kg`."
+        "description": "MFI test load in grams. For example, `2160` = `2.16kg`, `10000` = `10kg`, `325` = `0.325kg`. This is the MFI as defined by ASTM D1238 (or the MFR as defined by ISO 1133)."
       },
       {
         "name": "Online Data URL",
