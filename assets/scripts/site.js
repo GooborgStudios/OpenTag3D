@@ -26,16 +26,15 @@ export const h = (tag, attrs = {}, ...kids) => {
 
 // --- Flash alert messages ---
 const flashTimeouts = new Map();
-
-// Lazily creates the #messages container so any page can call msg() without
-// needing to add the markup itself.
 const getMessagesContainer = () => {
-  let container = document.getElementById("messages");
-  if (!container) {
-    container = h("div", { id: "messages", "aria-live": "polite" });
-    document.body.append(container);
-  }
-  return container;
+  return (
+    document.getElementById("messages") ||
+    (() => {
+      const container = h("div", { id: "messages", "aria-live": "polite" });
+      document.body.append(container);
+      return container;
+    })()
+  );
 };
 
 const dismissFlashAlert = (alert) => {

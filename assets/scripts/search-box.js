@@ -143,9 +143,7 @@ class SearchBox extends HTMLElement {
       this.handleInputKeydown(event),
     );
     this.shadowRoot.addEventListener("focusout", () => {
-      queueMicrotask(() => {
-        if (!this.matches(":focus-within")) this.closeResults();
-      });
+      if (!this.matches(":focus-within")) this.closeResults();
     });
     this.onDocumentPointerDown = (event) => {
       if (!event.composedPath().includes(this)) this.closeResults();
@@ -162,14 +160,12 @@ class SearchBox extends HTMLElement {
   }
 
   updateInputAttributes() {
-    this.labelElement.textContent = this.getAttribute("label") || "Search";
+    const label = this.getAttribute("label") || "Search";
+    this.labelElement.textContent = label;
     this.labelElement.htmlFor = "searchInput";
     this.inputElement.id = "searchInput";
     this.inputElement.placeholder = this.getAttribute("placeholder") || "";
-    this.inputElement.setAttribute(
-      "aria-label",
-      this.getAttribute("label") || "Search",
-    );
+    this.inputElement.setAttribute("aria-label", label);
   }
 
   disconnectedCallback() {
@@ -274,9 +270,7 @@ class SearchBox extends HTMLElement {
   }
 
   get minCharacters() {
-    const attribute = this.getAttribute("min-characters");
-    if (attribute === null) return 2;
-    const value = Number(attribute);
+    const value = Number(this.getAttribute("min-characters") ?? "2");
     return Number.isInteger(value) && value >= 0 ? value : 2;
   }
 
@@ -297,12 +291,10 @@ class SearchBox extends HTMLElement {
       } else {
         option.textContent = String(content ?? "");
       }
-      option.setAttribute(
-        "aria-label",
-        this.getOptionLabelCallback
-          ? this.getOptionLabelCallback(item, index)
-          : option.textContent,
-      );
+      const ariaLabel = this.getOptionLabelCallback
+        ? this.getOptionLabelCallback(item, index)
+        : option.textContent;
+      option.setAttribute("aria-label", ariaLabel);
       option.addEventListener("click", () => {
         this.dispatchEvent(
           new CustomEvent("search-select", {

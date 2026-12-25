@@ -83,23 +83,19 @@ const addrHex = (a) => "0x" + hex(a);
 const parseHex = (s) => (typeof s === "number" ? s : parseInt(s, 16));
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
+
+// Convert bytes to/from base64
 const bytesToBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
 const base64ToBytes = (b64) =>
   Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 const stringToBase64 = (str) => bytesToBase64(textEncoder.encode(str));
 const base64ToString = (b64) => textDecoder.decode(base64ToBytes(b64));
-// NFC Tools mobile's own export mangles payload bytes >= 0x80 by mapping
-// each byte to the matching Latin-1 code point and then UTF-8-encoding
-// that string. This reverses that mangling when reading such an export.
-const mobilePayloadFromBase64 = (b64) =>
-  Uint8Array.from(base64ToString(b64), (c) => c.charCodeAt(0));
 
 const packInt = (n, len, be = true) => {
   const value = Math.floor(n || 0);
   const b = new Uint8Array(len);
   for (let i = 0; i < len; i++) {
-    const shift = be ? len - 1 - i : i;
-    b[i] = (value >> (8 * shift)) & 0xff;
+    b[i] = (value >> (8 * (be ? len - 1 - i : i))) & 0xff;
   }
   return b;
 };
@@ -143,12 +139,13 @@ const fixHexRgba = (inputValue) => {
   return value.slice(0, 9).toUpperCase();
 };
 
+const hexBytes = (hex) => hex.match(/../g).map((h) => parseInt(h, 16));
 const bufferFromText = (text) => {
   const bytes = String(text).replace(/\s/g, "");
   if (!bytes || bytes.length % 2 || !/^[0-9A-Fa-f]+$/.test(bytes)) {
     throw new Error("Expected an even number of hexadecimal characters");
   }
-  return new Uint8Array(bytes.match(/../g).map((h) => parseInt(h, 16))).buffer;
+  return new Uint8Array(hexBytes(bytes)).buffer;
 };
 
 const formatBytes = (buf, startAddr = 0x00, includeAddresses = false) => {
@@ -186,21 +183,12 @@ const generateHash = (string) => {
   let hash = 0;
   for (const char of string) {
     hash = (hash << 5) - hash + char.charCodeAt(0);
-    hash |= 0; // Constrain to 32bit integer
   }
   return Math.abs(hash).toString(16);
 };
 
 // --- Field encoding/decoding ---
 const encodeFieldValue = (field, value) => {
-  if (field.type === "int" && field.id === "tag_version") {
-    // Handle alpha versions
-    if (SPEC.version.startsWith("a")) {
-      return packInt(0, field.length);
-    }
-    const version = value ?? Math.round(parseFloat(SPEC.version || "0") * 1000);
-    return packInt(version, field.length);
-  }
   if (field.type === "ascii") {
     return encodeAscii(String(field.const ?? value ?? ""), field.length);
   }
@@ -212,7 +200,15 @@ const encodeFieldValue = (field, value) => {
     return new Uint8Array(rgba.slice(0, 4));
   }
   if (field.type === "int") {
-    return packInt(Number(value || 0), field.length);
+    return packInt(
+      field.id === "tag_version"
+        ? (value ??
+            (SPEC.version.startsWith("a")
+              ? 0
+              : Math.round(parseFloat(SPEC.version || "0") * 1000)))
+        : Number(value || 0),
+      field.length,
+    );
   }
   if (field.type === "date") {
     const parts = String(value || "").split("-");
@@ -242,6 +238,7 @@ const getFieldsForMajorVersion = async (major) => {
 
   const res = await fetch(`/assets/json/spec_v${major}.json`).catch(() => null);
   if (!res || !res.ok) {
+    legacySpecFieldsCache.set(major, null); // Cache failure to avoid retries
     throw new Error(
       `Unsupported tag version ${major}.x - no legacy spec is available for it`,
     );
@@ -317,25 +314,17 @@ const decodeTagBuffer = async (buf, startAddr = 0x00) => {
     }
   }
 
+  // Migrate deprecated MFI load field if present
   const deprecatedMfiLoad = values.get("deprecated_mfi_load");
   const mfiLoad = values.get("mfi_load");
-  if (
-    deprecatedMfiLoad &&
-    deprecatedMfiLoad.raw !== 0 &&
-    (!mfiLoad || mfiLoad.raw === undefined || mfiLoad.raw === 0)
-  ) {
-    const deprecatedField = fields.find(
-      (field) => field.id === "deprecated_mfi_load",
-    );
-    const mfiLoadField = allFields.find((field) => field.id === "mfi_load");
+  if (deprecatedMfiLoad?.raw !== 0 && (!mfiLoad || mfiLoad.raw === 0)) {
+    const deprecatedField = fields.find((f) => f.id === "deprecated_mfi_load");
+    const mfiLoadField = allFields.find((f) => f.id === "mfi_load");
     if (deprecatedField && mfiLoadField) {
       const deprecatedScale = deprecatedField.scaling || 1;
       const mfiLoadScale = mfiLoadField.scaling || 1;
       const raw = (deprecatedMfiLoad.raw * deprecatedScale) / mfiLoadScale;
-      values.set("mfi_load", {
-        raw,
-        display: raw * mfiLoadScale,
-      });
+      values.set("mfi_load", { raw, display: raw * mfiLoadScale });
       values.delete("deprecated_mfi_load");
       warnings.push("Tag data uses the deprecated MFI load field");
     }

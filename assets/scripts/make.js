@@ -155,7 +155,9 @@ const setInputValue = (input, value) => {
 
 const roundToScale = (value, scale) => {
   if (scale === 1) return value;
-  const decimalPlaces = scale < 1 ? String(scale).split(".")[1].length : 0;
+  const decimalPlaces = String(scale).includes(".")
+    ? String(scale).split(".")[1].length
+    : 0;
   return Number((Math.round(value / scale) * scale).toFixed(decimalPlaces));
 };
 
@@ -177,19 +179,32 @@ const updateDensityFromMaterial = (onlyIfEmpty = false) => {
   const densityInput = document.getElementById("density");
   if (!materialInput || !modifierInput || !densityInput) return;
 
-  const densities = MATERIAL_DENSITY_BY_NAME.get(
-    materialInput.value.trim().toLowerCase(),
-  );
+  const materialKey = materialInput.value.trim().toLowerCase();
   const modifier = modifierInput.value.trim();
-  let density = densities?.exact.get(modifier);
+  const densities = MATERIAL_DENSITY_BY_NAME.get(materialKey);
+  if (!densities) {
+    if (
+      autoFilledDensity !== null &&
+      densityInput.value === autoFilledDensity
+    ) {
+      setInputValue(densityInput, "");
+      autoFilledDensity = null;
+      densityInput.classList.remove("autofilled");
+      densityInput.removeAttribute("title");
+      buildMemory();
+    }
+    return;
+  }
+
+  let density = densities.exact.get(modifier);
   if (density === undefined) {
-    const normalizedDensity = densities?.byLowercaseModifier.get(
+    const normalizedDensity = densities.byLowercaseModifier.get(
       modifier.toLowerCase(),
     );
     if (normalizedDensity !== null) density = normalizedDensity;
   }
   if (density === undefined || density === null) {
-    density = densities?.exact.get("");
+    density = densities.exact.get("");
   }
 
   if (density !== undefined) {

@@ -118,14 +118,14 @@ class FilamentSearch extends HTMLElement {
   }
 
   get searchFields() {
-    return (this.getAttribute("search-fields") || "manufacturer material name")
+    return (this.getAttribute("search-fields") ?? "manufacturer material name")
       .split(/\s+/)
       .filter(Boolean);
   }
 
   async search(query) {
     const filaments = await loadFilaments(this.dataUrl);
-    const terms = query.toLocaleLowerCase().trim().split(/\s+/);
+    const terms = query.toLowerCase().trim().split(/\s+/);
     const fields = this.searchFields;
     return filaments.filter((filament) => {
       const searchableValues = fields
@@ -136,11 +136,11 @@ class FilamentSearch extends HTMLElement {
         );
       if (fields.includes("manufacturer")) {
         const shortname = MANUFACTURER_SHORTNAMES.get(
-          filament.manufacturer.toLocaleLowerCase(),
+          filament.manufacturer.toLowerCase(),
         );
         if (shortname) searchableValues.push(shortname);
       }
-      const searchableText = searchableValues.join(" ").toLocaleLowerCase();
+      const searchableText = searchableValues.join(" ").toLowerCase();
       return terms.every((term) => searchableText.includes(term));
     });
   }

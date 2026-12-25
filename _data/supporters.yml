@@ -30,7 +30,7 @@ supporters:
     category: "hardware"
     implstage: "v1"
   - name: "BIQU"
-    url: "hhttps://biqu3d.com/"
+    url: "https://biqu3d.com/"
     logo: "biqu.png"
     since: "2026-11-17" # Tentative; first day of Formnext when the BIQU Vault was introduced
     category: "hardware"
@@ -123,7 +123,7 @@ supporters:
     category: "software"
     implstage: "unknown"
   - name: "SpoolFlux"
-    url: "https://spoolflux.dingdongclick.de/"
+    url: "https://spoolflux.dingdongclick.de"
     logo: "spoolflux-horizontal.png"
     since: "2026-09-01" # Tentative; this was when we discovered it
     category: "software"

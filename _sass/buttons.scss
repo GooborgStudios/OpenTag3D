@@ -48,7 +48,7 @@
   color: white;
 }
 
-.btn:hover.btn:not([disabled]):not([class*="btn--"]) {
+.btn:hover:not([disabled]):not([class*="btn--"]) {
   background: #444;
 }
 
